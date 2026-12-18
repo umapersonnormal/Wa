@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <!-- camera body -->
+    <path android:fillColor="#00000000" android:strokeColor="#FF00E5FF" android:strokeWidth="3"
+        android:pathData="M34,42 L64,42 L64,66 L34,66 Z" />
+    <!-- lens / frustum -->
+    <path android:fillColor="#00000000" android:strokeColor="#FF2979FF" android:strokeWidth="3"
+        android:pathData="M64,48 L78,40 L78,68 L64,60" />
+    <!-- trajectory -->
+    <path android:fillColor="#00000000" android:strokeColor="#FFFFFFFF" android:strokeWidth="2"
+        android:pathData="M28,80 C40,74 52,84 66,76 S82,72 84,70" />
+    <!-- position 1 marker -->
+    <path android:fillColor="#FF3DDC84" android:pathData="M28,80 m-3,0 a3,3 0 1,0 6,0 a3,3 0 1,0 -6,0" />
+</vector>
