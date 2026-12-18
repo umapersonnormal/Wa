@@ -122,7 +122,6 @@ class ARCoreTracker(private val context: Context, private val pipeline: Tracking
             when (ArCoreApk.getInstance().requestInstall(activity, !installRequested)) {
                 ArCoreApk.InstallStatus.INSTALLED -> { availability = Availability.SUPPORTED_INSTALLED; true }
                 ArCoreApk.InstallStatus.INSTALL_REQUESTED -> { installRequested = true; false }
-                else -> false
             }
         } catch (e: UnavailableException) {
             lastError = "ARCore unavailable: ${e.javaClass.simpleName}"

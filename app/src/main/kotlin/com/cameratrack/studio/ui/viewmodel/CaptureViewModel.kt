@@ -142,6 +142,13 @@ class CaptureViewModel(app: Application) : AndroidViewModel(app) {
         viewModelScope.launch { c.sessions.rename(id, name) }
     }
 
+    fun renameAndOpen(id: String, name: String) {
+        viewModelScope.launch {
+            if (name.isNotBlank()) c.sessions.rename(id, name)
+            navigate(Screen.Session(id))
+        }
+    }
+
     fun deleteSession(id: String) {
         viewModelScope.launch { c.sessions.delete(id) }
     }

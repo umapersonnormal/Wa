@@ -24,7 +24,6 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.runBlocking
 import java.util.UUID
 import java.util.concurrent.Executors
 import java.util.concurrent.TimeUnit
@@ -273,6 +272,4 @@ class MotionRecorder(
         _status.value = _status.value.copy(message = null)
     }
 
-    @Suppress("unused")
-    private fun blockingStop() = runBlocking { stop() }
 }

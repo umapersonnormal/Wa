@@ -1,6 +1,7 @@
 package com.cameratrack.studio.core.settings
 
 import android.content.Context
+import androidx.core.content.edit
 import com.cameratrack.core.export.ExportSettings
 import com.cameratrack.core.processing.FilterSettings
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -45,6 +46,6 @@ class SettingsStore(context: Context) {
     fun update(f: (AppSettings) -> AppSettings) {
         val n = f(_state.value)
         _state.value = n
-        prefs.edit().putString("settings", json.encodeToString(AppSettings.serializer(), n)).apply()
+        prefs.edit { putString("settings", json.encodeToString(AppSettings.serializer(), n)) }
     }
 }

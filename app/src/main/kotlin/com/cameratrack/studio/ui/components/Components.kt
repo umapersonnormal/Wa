@@ -121,13 +121,26 @@ fun ConfidenceBar(value: Double, status: TrackingStatus) {
     )
 }
 
-/** Hosts the OpenGL viewport inside Compose. */
+/** Hosts the OpenGL viewport inside Compose; follows the lifecycle (GL thread paused in background). */
 @Composable
 fun Viewport(scene: ViewportScene, orbit: OrbitCamera, modifier: Modifier = Modifier) {
+    val owner = androidx.lifecycle.compose.LocalLifecycleOwner.current
+    val viewRef = androidx.compose.runtime.remember { arrayOfNulls<ViewportView>(1) }
+    androidx.compose.runtime.DisposableEffect(owner) {
+        val obs = androidx.lifecycle.LifecycleEventObserver { _, e ->
+            when (e) {
+                androidx.lifecycle.Lifecycle.Event.ON_RESUME -> viewRef[0]?.onResume()
+                androidx.lifecycle.Lifecycle.Event.ON_PAUSE -> viewRef[0]?.onPause()
+                else -> {}
+            }
+        }
+        owner.lifecycle.addObserver(obs)
+        onDispose { owner.lifecycle.removeObserver(obs) }
+    }
     AndroidView(
-        factory = { ctx -> ViewportView(ctx, scene, orbit) },
+        factory = { ctx -> ViewportView(ctx, scene, orbit).also { viewRef[0] = it } },
         modifier = modifier,
-        onRelease = { it.onPause() }
+        onRelease = { it.onPause(); viewRef[0] = null }
     )
 }
 

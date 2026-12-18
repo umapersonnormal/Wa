@@ -187,7 +187,8 @@ fun CaptureScreen(vm: CaptureViewModel) {
     // After STOP: name / SAVE the take, open it, or discard it.
     val stoppedId = lastStopped
     if (stoppedId != null) {
-        var name by remember(stoppedId) { mutableStateOf(rec.message?.substringAfter("'")?.substringBefore("'") ?: "") }
+        var name by remember(stoppedId) { mutableStateOf("") }
+        androidx.compose.runtime.LaunchedEffect(stoppedId) { vm.c.sessions.get(stoppedId)?.let { if (name.isEmpty()) name = it.name } }
         var confirmDiscard by remember(stoppedId) { mutableStateOf(false) }
         AlertDialog(
             onDismissRequest = { vm.lastStopped.value = null },
@@ -202,9 +203,8 @@ fun CaptureScreen(vm: CaptureViewModel) {
             },
             confirmButton = {
                 TextButton(onClick = {
-                    if (name.isNotBlank()) vm.renameSession(stoppedId, name.trim())
                     vm.lastStopped.value = null
-                    vm.navigate(Screen.Session(stoppedId))
+                    vm.renameAndOpen(stoppedId, name.trim())
                 }) { Text("SAVE & OPEN") }
             },
             dismissButton = {

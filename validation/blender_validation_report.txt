@@ -1,0 +1,41 @@
+FBX version: 7400
+PASS forward_50fps.fbx: frames=101 fps=50.0 unit=METERS maxPosErr=0.000mm maxRotErr=0.0000deg {'camera': 'forward_50fps', 'fcurves': None, 'frame_range': (1, 250), 'lens_mm': 28.125} 
+PASS forward_50fps.py: frames=101 fps=50.0 unit=METERS maxPosErr=0.000mm maxRotErr=0.0000deg {'frame_range': (1, 101)} 
+PASS forward_50fps.bvh: imported armature with animation=True
+FBX version: 7400
+PASS right_30fps.fbx: frames=61 fps=30.0 unit=METERS maxPosErr=0.000mm maxRotErr=0.0000deg {'camera': 'right_30fps', 'fcurves': None, 'frame_range': (1, 250), 'lens_mm': 28.125} 
+PASS right_30fps.py: frames=61 fps=30.0 unit=METERS maxPosErr=0.000mm maxRotErr=0.0000deg {'frame_range': (1, 61)} 
+PASS right_30fps.bvh: imported armature with animation=True
+FBX version: 7400
+PASS roll_right_30fps.fbx: frames=61 fps=30.0 unit=METERS maxPosErr=0.000mm maxRotErr=0.0000deg {'camera': 'roll_right_30fps', 'fcurves': None, 'frame_range': (1, 250), 'lens_mm': 28.125} 
+PASS roll_right_30fps.py: frames=61 fps=30.0 unit=METERS maxPosErr=0.000mm maxRotErr=0.0000deg {'frame_range': (1, 61)} 
+PASS roll_right_30fps.bvh: imported armature with animation=True
+FBX version: 7400
+PASS spin_60fps.fbx: frames=241 fps=60.0 unit=METERS maxPosErr=0.000mm maxRotErr=0.0000deg {'camera': 'spin_60fps', 'fcurves': None, 'frame_range': (1, 250), 'lens_mm': 28.125} 
+PASS spin_60fps.py: frames=241 fps=60.0 unit=METERS maxPosErr=0.000mm maxRotErr=0.0000deg {'frame_range': (1, 241)} 
+PASS spin_60fps.bvh: imported armature with animation=True
+FBX version: 7400
+PASS tilt_up_30fps.fbx: frames=61 fps=30.0 unit=METERS maxPosErr=0.000mm maxRotErr=0.0000deg {'camera': 'tilt_up_30fps', 'fcurves': None, 'frame_range': (1, 250), 'lens_mm': 28.125} 
+PASS tilt_up_30fps.py: frames=61 fps=30.0 unit=METERS maxPosErr=0.000mm maxRotErr=0.0000deg {'frame_range': (1, 61)} 
+PASS tilt_up_30fps.bvh: imported armature with animation=True
+FBX version: 7400
+PASS up_30fps.fbx: frames=61 fps=30.0 unit=METERS maxPosErr=0.000mm maxRotErr=0.0000deg {'camera': 'up_30fps', 'fcurves': None, 'frame_range': (1, 250), 'lens_mm': 28.125} 
+PASS up_30fps.py: frames=61 fps=30.0 unit=METERS maxPosErr=0.000mm maxRotErr=0.0000deg {'frame_range': (1, 61)} 
+PASS up_30fps.bvh: imported armature with animation=True
+FBX version: 7400
+PASS walk_turn_24fps_cm.fbx: frames=97 fps=24.0 unit=CENTIMETERS maxPosErr=0.000mm maxRotErr=0.0000deg {'camera': 'walk_turn_24fps_cm', 'fcurves': None, 'frame_range': (1, 250), 'lens_mm': 28.125} 
+PASS walk_turn_24fps_cm.py: frames=97 fps=24.0 unit=CENTIMETERS maxPosErr=0.001mm maxRotErr=0.0000deg {'frame_range': (1, 97)} 
+PASS walk_turn_24fps_cm.bvh: imported armature with animation=True
+FBX version: 7400
+PASS walk_turn_25fps_mm.fbx: frames=101 fps=25.0 unit=MILLIMETERS maxPosErr=0.000mm maxRotErr=0.0000deg {'camera': 'walk_turn_25fps_mm', 'fcurves': None, 'frame_range': (1, 250), 'lens_mm': 28.125} 
+PASS walk_turn_25fps_mm.py: frames=101 fps=25.0 unit=MILLIMETERS maxPosErr=0.001mm maxRotErr=0.0000deg {'frame_range': (1, 101)} 
+PASS walk_turn_25fps_mm.bvh: imported armature with animation=True
+FBX version: 7400
+PASS walk_turn_30fps_m.fbx: frames=121 fps=30.0 unit=METERS maxPosErr=0.000mm maxRotErr=0.0000deg {'camera': 'walk_turn_30fps_m', 'fcurves': None, 'frame_range': (1, 250), 'lens_mm': 28.125} 
+PASS walk_turn_30fps_m.py: frames=121 fps=30.0 unit=METERS maxPosErr=0.001mm maxRotErr=0.0000deg {'frame_range': (1, 121)} 
+PASS walk_turn_30fps_m.bvh: imported armature with animation=True
+FBX version: 7400
+PASS yaw_left_30fps.fbx: frames=61 fps=30.0 unit=METERS maxPosErr=0.000mm maxRotErr=0.0000deg {'camera': 'yaw_left_30fps', 'fcurves': None, 'frame_range': (1, 250), 'lens_mm': 28.125} 
+PASS yaw_left_30fps.py: frames=61 fps=30.0 unit=METERS maxPosErr=0.000mm maxRotErr=0.0000deg {'frame_range': (1, 61)} 
+PASS yaw_left_30fps.bvh: imported armature with animation=True
+RESULT: 30/30 passed

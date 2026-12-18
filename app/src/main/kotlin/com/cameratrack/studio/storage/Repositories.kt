@@ -7,7 +7,6 @@ import com.cameratrack.core.recording.MotionFileWriter
 import com.cameratrack.core.recording.MotionSample
 import com.cameratrack.core.recording.SessionMetadata
 import com.cameratrack.core.recording.SessionStats
-import com.cameratrack.core.tracking.SampleFlags
 import com.cameratrack.studio.core.log.AppLog
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
@@ -36,6 +35,9 @@ class ProjectRepository(private val db: AppDatabase) {
         val p = db.projects().get(id) ?: return
         db.projects().update(p.copy(updatedEpochMs = System.currentTimeMillis()))
     }
+
+    /** Deletes a project row (callers must delete its sessions first). */
+    suspend fun delete(id: Long) = db.projects().delete(id)
 
     /** Ensures at least one project exists and returns a valid project id. */
     suspend fun ensureDefault(preferred: Long): Long {
@@ -196,7 +198,5 @@ class SessionRepository(private val context: Context, private val db: AppDatabas
         const val SAMPLES = "samples.ctrk"
         const val META = "session.json"
         private const val TAG = "SessionRepo"
-        @Suppress("unused")
-        val RECOVERED_FLAG = SampleFlags.RECOVERED
     }
 }
