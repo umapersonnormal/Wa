@@ -6,7 +6,7 @@ Two Gradle modules:
 
 | Module | Type | Responsibility |
 |---|---|---|
-| `core` | Kotlin/JVM library, no Android dependencies | Math, tracking pipeline, reference frame (Position 1), sample file format, session metadata, playback, processing, coordinate conversion, all exporters. 100 % unit-testable on the JVM. |
+| `core` | Kotlin/JVM library, no Android dependencies | Math, tracking pipeline, reference frame (Position 1), sample file format, session metadata, playback, processing, coordinate conversion, all exporters (FBX, Blender .py, CSV, JSON, BVH, VMD). 100 % unit-testable on the JVM. |
 | `app` | Android application | Sensors, ARCore, recorder thread, Room database + file storage, OpenGL ES viewport, Compose UI, sharing/SAF export. |
 
 ```
@@ -199,6 +199,23 @@ Full `session.json` metadata + every sample; can be re-imported (Projects → IM
 
 Single root joint, channels `Xposition Yposition Zposition Zrotation Xrotation Yrotation` in the
 recording frame. Limitation: BVH is skeletal; importers create an armature, not a camera.
+
+### VMD (MikuMikuDance camera motion)
+
+`VMDExporter` follows the MMD camera rig convention of the mmd_tools Blender add-on so that the
+file behaves exactly like a camera baked by mmd_tools:
+
+- File: header `"Vocaloid Motion Data 0002"` (30 bytes) + model name `カメラ・照明` in Shift-JIS
+  (20 bytes); 0 bone keys, 0 morph keys, N camera keys, 0 light, 0 self-shadow, 0 property keys.
+- Camera key (61 bytes): u32 frame, f32 distance, f32×3 location, f32×3 rotation (rad),
+  24 bytes interpolation (6 curves × x1,x2,y1,y2; linear = 20,107,20,107), u32 view angle (deg),
+  u8 perspective flag (0 = perspective).
+- Geometry: camera pose in Blender space (`(x, −z, y)`), pivot rotation `R_cam · Rx(−90°)` as Euler
+  YXZ (Blender, R = Rz·Rx·Ry), pivot = camera position − distance · look direction (distance ≤ 0,
+  default 0 = pivot at the camera). VMD stores `location = (x, z, y) / unit`,
+  `rotation = (rx, rz, ry)`, `distance / unit`, unit 0.08 m.
+- Euler values are unwrapped frame to frame (MMD interpolates Euler angles).
+- Always resampled at 30 fps; view angle = vertical FOV rounded to whole degrees.
 
 ## 7. Lifecycle, permissions, privacy
 

@@ -20,7 +20,8 @@ enum class ExportFormat(val extension: String, val label: String) {
     BLENDER_PY("py", "Blender Python script (animated camera)"),
     CSV("csv", "CSV samples"),
     JSON("json", "JSON session + samples"),
-    BVH("bvh", "BVH (single-joint, see limitations)")
+    BVH("bvh", "BVH (single-joint, see limitations)"),
+    VMD("vmd", "VMD camera motion (MikuMikuDance, 30 fps)")
 }
 
 @Serializable
@@ -42,7 +43,11 @@ data class ExportSettings(
     val horizontalFovDeg: Double? = null,
     val cameraName: String = "CameraTrack_Cam",
     /** Re-base the exported range so that its first frame is the origin (when exporting a sub-range). */
-    val rebaseRangeToOrigin: Boolean = false
+    val rebaseRangeToOrigin: Boolean = false,
+    /** VMD: metres per MMD unit (mmd_tools default 0.08). */
+    val mmdUnitMeters: Double = VMDExporter.DEFAULT_MMD_UNIT_M,
+    /** VMD: distance from the camera to the MMD camera pivot, metres (0 = pivot at the camera). */
+    val mmdTargetDistanceMeters: Double = 0.0
 ) {
     val effectiveScale get() = unit.perMetre * scaleMultiplier
 

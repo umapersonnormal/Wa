@@ -4,13 +4,15 @@ CameraTrack Studio is a native Android app (Kotlin, Jetpack Compose, OpenGL ES 3
 phone into a **6DOF camera motion-capture device**. It records the phone's position and
 orientation relative to a user-defined **POSITION 1**, shows it live in a 3D viewport, plays
 recordings back on an editable timeline, and exports them as an animated camera for Blender and
-other 3D tools (FBX, a Blender Python script, CSV, JSON, BVH).
+other 3D tools (FBX, a Blender Python script, CSV, JSON, BVH) and as **VMD camera motion for
+MikuMikuDance**.
 
 Primary target: Samsung Galaxy S24 FE (Android 14+). Minimum: Android 12 (API 31).
 
 > **Validation status.** The tracking math, recording format, processing and every exporter are
 > covered by automated tests, and the exported FBX / Python / BVH files were imported into real
-> **Blender 5.3.1** and checked frame by frame (30/30 passed). **The app has not been run on a
+> **Blender 5.3.1** and checked frame by frame (33/33 passed); the VMD camera export was imported with the
+> mmd_tools add-on (11/11 passed). **The app has not been run on a
 > physical phone or an emulator in this build environment** (no device and no hardware
 > virtualization were available). Real-world tracking quality on the S24 FE has therefore not been
 > measured. See [TEST_REPORT.md](TEST_REPORT.md).
@@ -63,6 +65,15 @@ Install: `adb install output/CameraTrackStudio-release.apk` (or the debug APK).
    Y-up / custom axes, full take or IN–OUT range, horizon levelling, interpolation, processing.
    Files can be shared or saved anywhere with the system file picker.
 
+### Using the VMD in MikuMikuDance / mmd_tools
+
+Select **VMD** in the export dialog. The file contains camera motion only (model name
+"カメラ・照明"), one key per MMD frame at **30 fps** (MMD's fixed rate), linear interpolation.
+Position 1 becomes the MMD origin; 0.08 m = 1 MMD unit by default (the mmd_tools standard), so
+load it in MMD with *File → Load motion data* on the camera, or in Blender with mmd_tools
+*Import → MMD Motion (.vmd)* at scale 0.08. Turn on *Level horizon* so the MMD floor stays level.
+The view angle is the vertical FOV in whole degrees (MMD's resolution).
+
 ### Using the FBX in Blender
 
 `File → Import → FBX`, select the file. The result is a camera object named after the session with
@@ -77,7 +88,7 @@ Requirements: JDK 17+ (built with JDK 21), Android SDK platform 36 and build-too
 
 ```bash
 echo "sdk.dir=/path/to/android-sdk" > local.properties
-./gradlew test                 # 58 JVM unit tests (core module)
+./gradlew test                 # 64 JVM unit tests (core module)
 ./gradlew :app:assembleDebug   # debug APK
 ./gradlew :app:assembleRelease :app:bundleRelease   # release APK + AAB
 ```
@@ -103,6 +114,8 @@ Signing with your own upload key.
 python -m venv venv && venv/bin/pip install bpy   # Blender as a Python module
 ./gradlew :core:test                               # writes core/build/test-exports/
 venv/bin/python tools/blender_validate.py core/build/test-exports
+# VMD through the mmd_tools add-on (folder containing the mmd_tools package):
+venv/bin/python tools/vmd_mmdtools_validate.py /path/to/addons core/build/test-exports
 ```
 
 ## Repository layout
@@ -132,6 +145,8 @@ output/   Built APKs/AAB and documentation copies
   system may ignore the fixed orientation.
 - Blender's FBX importer does not set the scene frame range (see above).
 - BVH is a skeletal format: it imports as a one-bone armature, not a camera.
+- VMD is always 30 fps and stores the view angle in whole degrees; MMD has no notion of
+  tracking quality, so uncertain intervals are exported as ordinary keys.
 - The camera field of view is taken from ARCore intrinsics (the tracking camera image), which can
   differ from the main photo camera; it can be overridden at export.
 - The on-device FBX self-check is structural; full semantic validation was done with Blender on the

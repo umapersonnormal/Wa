@@ -200,13 +200,14 @@ class ExportTest {
             Case("up_30fps", TestTrajectories.upOnly, 2.0, ExportSettings(fps = 30.0)),
             Case("yaw_left_30fps", TestTrajectories.yawLeft, 2.0, ExportSettings(fps = 30.0)),
             Case("tilt_up_30fps", TestTrajectories.tiltUp, 2.0, ExportSettings(fps = 30.0)),
-            Case("roll_right_30fps", TestTrajectories.rollRight, 2.0, ExportSettings(fps = 30.0))
+            Case("roll_right_30fps", TestTrajectories.rollRight, 2.0, ExportSettings(fps = 30.0)),
+            Case("walk_turn_30fps_vmd_pivot", TestTrajectories.walkAndTurn, 4.0, ExportSettings(fps = 30.0, mmdTargetDistanceMeters = 3.6))
         )
         val mgr = ExportManager()
         for (c in cases) {
             val samples = TestTrajectories.samples(60.0, c.seconds, c.traj)
             val s = c.settings.copy(preset = CoordinatePreset.BLENDER, cameraName = c.name)
-            val outs = mgr.export(meta(c.name), samples, s, setOf(ExportFormat.FBX, ExportFormat.JSON, ExportFormat.BLENDER_PY, ExportFormat.CSV, ExportFormat.BVH), outDir, c.name)
+            val outs = mgr.export(meta(c.name), samples, s, setOf(ExportFormat.FBX, ExportFormat.JSON, ExportFormat.BLENDER_PY, ExportFormat.CSV, ExportFormat.BVH, ExportFormat.VMD), outDir, c.name)
             val fbx = outs.first { it.format == ExportFormat.FBX }
             assertTrue(fbx.validation!!.toString(), fbx.validation!!.ok)
         }

@@ -6,8 +6,9 @@ Build date: 2026-12-18 · App version 1.0.0 (versionCode 1)
 
 | Area | Method | Result |
 |---|---|---|
-| Unit tests (math, tracking, recording, playback, processing, export) | JUnit on the JVM, `./gradlew test` | **58 / 58 passed** |
-| Exported files in real Blender | Blender 5.3.1 (`bpy`), `tools/blender_validate.py`, 10 trajectories × FBX, `.py`, BVH | **30 / 30 passed** – max position error 0.001 mm, max rotation error 0.0000° |
+| Unit tests (math, tracking, recording, playback, processing, export) | JUnit on the JVM, `./gradlew test` | **64 / 64 passed** |
+| Exported files in real Blender | Blender 5.3.1 (`bpy`), `tools/blender_validate.py`, 11 trajectories × FBX, `.py`, BVH | **33 / 33 passed** – max position error 0.001 mm, max rotation error 0.0000° |
+| VMD camera in mmd_tools | mmd_tools 4.5.14 VMD importer in Blender 5.3.1, `tools/vmd_mmdtools_validate.py`, 11 trajectories | **11 / 11 passed** – max position error 0.001 mm, rotation 0.0000°, view angle exact |
 | Android build | `assembleDebug`, `assembleRelease` (R8), `bundleRelease` | Pass, release APK signature verified with `apksigner` |
 | Android Lint | `lintDebug` | 0 errors, 5 warnings (cosmetic; listed below) |
 | **Physical device (Galaxy S24 FE or other)** | – | **NOT PERFORMED** – no device available |
@@ -17,9 +18,9 @@ Nothing in this report should be read as a measurement of real-world tracking ac
 data used in tests is synthetic (analytically generated trajectories), clearly separated from the
 app: the app itself never generates, simulates or plays back synthetic motion.
 
-## 1. Unit tests (58)
+## 1. Unit tests (64)
 
-Run: `./gradlew test`. All 58 pass (JDK 21).
+Run: `./gradlew test`. All 64 pass (JDK 21).
 
 **MathTest (14)** – quaternion multiplication vs. matrix product and known value, inverse and
 normalisation, vector rotation vs. matrix, matrix↔quaternion round trip, SLERP endpoints / midpoint /
@@ -60,7 +61,13 @@ equals Blender preset when configured so; FBX write → parse → on-device self
 JSON exports (JSON round trip); BVH and Blender-script structure; resampler fps / range / levelling;
 generation of the Blender validation set.
 
-## 2. Blender validation (30)
+**VMDExporterTest (6)** – file layout (signature, Shift-JIS model name, section counts, 61-byte
+keys, linear interpolation bytes); Position 1 = MMD origin with zero rotation; MMD axes (forward
++Z, up +Y, right +X) and 0.08 m unit; write → read → pose reconstruction for 4 trajectories with
+pivot distance 0 and 3.6 m; Euler continuity over two full turns; ExportManager resamples to
+30 fps and uses the vertical FOV.
+
+## 2. Blender validation (33 + 11 VMD)
 
 `ExportTest.generateBlenderValidationSet` writes 10 synthetic takes, each exported as FBX, Blender
 Python and BVH, to `core/build/test-exports/`:
@@ -77,15 +84,23 @@ Python and BVH, to `core/build/test-exports/`:
 | walk_turn_30fps_m | combined walk + turn + tilt | 30 | m |
 | walk_turn_24fps_cm | same | 24 | cm |
 | walk_turn_25fps_mm | same | 25 | mm |
+| walk_turn_30fps_vmd_pivot | same, VMD pivot 3.6 m (45 MMD units) | 30 | m |
 
 `tools/blender_validate.py` imports each file into a fresh Blender 5.3.1 scene and, for every frame,
 compares the camera's `matrix_world` with an **independently derived** expectation
 (`location = (x, −z, y) · scale`, `rotation = Rx(90°) · R_recording`), checks the scene fps, that
 the camera starts at Position 1 and actually moves, and that BVH imports as an animated armature.
 
-Result: **30 / 30 PASS**, max position error ≤ 0.001 mm, max rotation error 0.0000°.
+Result: **33 / 33 PASS**, max position error ≤ 0.001 mm, max rotation error 0.0000°.
 Full log: `validation/blender_validation_report.txt`. One complete sample set is in
 `validation/samples/` (synthetic data).
+
+**VMD:** `tools/vmd_mmdtools_validate.py` loads each `.vmd` with mmd_tools' own parser and VMD
+importer (which builds the MMD camera rig with its distance and view-angle drivers) and compares the
+resulting Blender camera with the same independently derived poses at every timestamp shared with
+the 30 fps VMD keys. Result: **11 / 11 PASS**, max position error 0.001 mm, rotation 0.0000°, view
+angle exact. Log: `validation/vmd_mmdtools_validation_report.txt`. Not tested in MikuMikuDance
+itself (Windows application).
 
 Observation: Blender's FBX importer sets the scene fps but leaves the frame range at 1–250; this is
 Blender behaviour and documented in the README. The `.py` export sets the range.

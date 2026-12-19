@@ -54,6 +54,18 @@ class ExportManager {
                 ExportFormat.BLENDER_PY -> tmp.bufferedWriter().use { w ->
                     BlenderScriptExporter.write(frames, settings, hFov, aw, ah, w)
                 }
+                ExportFormat.VMD -> {
+                    // MMD plays at a fixed 30 fps: VMD keys are always resampled at 30 fps.
+                    val mmdFrames = if (settings.fps == VMDExporter.MMD_FPS) frames
+                    else Resampler.frames(processed, settings.copy(fps = VMDExporter.MMD_FPS), level)
+                    val opts = VMDExporter.Options(
+                        verticalFovDeg = VMDExporter.verticalFov(hFov, aw, ah),
+                        mmdUnitMeters = settings.mmdUnitMeters,
+                        targetDistanceMeters = settings.mmdTargetDistanceMeters,
+                        scale = settings.scaleMultiplier
+                    )
+                    tmp.writeBytes(VMDExporter.export(mmdFrames, opts))
+                }
             }
             if (file.exists()) file.delete()
             if (!tmp.renameTo(file)) throw java.io.IOException("Could not finalize ${file.name}")

@@ -265,6 +265,8 @@ private fun ExportDialog(vm: CaptureViewModel, ctrl: SessionController, base: Ex
     var applyFilter by remember { mutableStateOf(currentFilter.mode != FilterMode.RAW || currentFilter.loopClosure) }
     var scaleText by remember { mutableStateOf(base.scaleMultiplier.toString()) }
     var fovText by remember { mutableStateOf(base.horizontalFovDeg?.toString() ?: "") }
+    var mmdUnitText by remember { mutableStateOf(base.mmdUnitMeters.toString()) }
+    var mmdDistText by remember { mutableStateOf(base.mmdTargetDistanceMeters.toString()) }
     var busy by remember { mutableStateOf(false) }
     var result by remember { mutableStateOf<ExportService.Result?>(null) }
     var pendingSave by remember { mutableStateOf<File?>(null) }
@@ -284,7 +286,10 @@ private fun ExportDialog(vm: CaptureViewModel, ctrl: SessionController, base: Ex
     }
     val scale = scaleText.toDoubleOrNull()
     val fov = if (fovText.isBlank()) null else fovText.toDoubleOrNull()
-    val valid = formats.isNotEmpty() && mappingError == null && scale != null && scale > 0 && (fovText.isBlank() || (fov != null && fov in 1.0..179.0))
+    val mmdUnit = mmdUnitText.toDoubleOrNull()
+    val mmdDist = mmdDistText.toDoubleOrNull()
+    val vmdOk = ExportFormat.VMD !in formats || (mmdUnit != null && mmdUnit > 0 && mmdDist != null && mmdDist >= 0)
+    val valid = formats.isNotEmpty() && mappingError == null && scale != null && scale > 0 && (fovText.isBlank() || (fov != null && fov in 1.0..179.0)) && vmdOk
 
     AlertDialog(
         onDismissRequest = { if (!busy) onDismiss() },
@@ -317,6 +322,16 @@ private fun ExportDialog(vm: CaptureViewModel, ctrl: SessionController, base: Ex
                     }
                     if (s.preset == CoordinatePreset.CUSTOM) CustomMappingEditor(s.custom) { s = s.copy(custom = it) }
                     mappingError?.let { Text(it, color = CtColors.Red, fontSize = 12.sp) }
+                    if (ExportFormat.VMD in formats) {
+                        SectionTitle("VMD / MikuMikuDance camera")
+                        Text("MMD uses its own axes (Y up) and always plays at 30 fps: VMD keys are written at 30 fps whatever the frame rate above. Coordinate preset and units do not apply to VMD; Position 1 becomes the MMD origin.", color = CtColors.Dim, fontSize = 11.sp)
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            OutlinedTextField(mmdUnitText, { mmdUnitText = it }, label = { Text("Metres per MMD unit") }, singleLine = true, modifier = Modifier.width(190.dp), isError = mmdUnit == null || mmdUnit <= 0)
+                            OutlinedTextField(mmdDistText, { mmdDistText = it }, label = { Text("Pivot distance (m)") }, singleLine = true, modifier = Modifier.width(190.dp), isError = mmdDist == null || mmdDist < 0)
+                        }
+                        Text("0.08 m/unit is the mmd_tools standard (a ~1.6 m model is 20 units tall). Pivot distance 0 puts the MMD camera pivot at the phone; e.g. 3.6 m = MMD's default 45-unit distance. The camera path is identical either way.", color = CtColors.Dim, fontSize = 11.sp)
+                        ToggleRow("Level horizon (recommended for MMD: floor stays level)", s.levelHorizon) { s = s.copy(levelHorizon = it) }
+                    }
                     SectionTitle("Range")
                     ToggleRow(if (markersSet) "Export only IN–OUT markers (%.2f s)".format((outNs - inNs) / 1e9) else "Export only IN–OUT markers (set IN/OUT on the timeline)", useMarkers && markersSet) { useMarkers = it }
                     ToggleRow("Re-base range start to origin", s.rebaseRangeToOrigin) { s = s.copy(rebaseRangeToOrigin = it) }
@@ -359,6 +374,8 @@ private fun ExportDialog(vm: CaptureViewModel, ctrl: SessionController, base: Ex
                     val settings = s.copy(
                         scaleMultiplier = scale ?: 1.0,
                         horizontalFovDeg = fov,
+                        mmdUnitMeters = mmdUnit ?: s.mmdUnitMeters,
+                        mmdTargetDistanceMeters = mmdDist ?: s.mmdTargetDistanceMeters,
                         rangeStartNs = if (useMarkers && markersSet) inNs else null,
                         rangeEndNs = if (useMarkers && markersSet) outNs else null,
                         filter = if (applyFilter) currentFilter else FilterSettings()

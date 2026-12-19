@@ -1,0 +1,13 @@
+Blender 5.3.1, mmd_tools 4.5.14
+PASS forward_50fps.vmd: keys=61 compared=21 maxPosErr=0.000mm maxRotErr=0.0000deg fovY=40deg 
+PASS right_30fps.vmd: keys=61 compared=61 maxPosErr=0.000mm maxRotErr=0.0000deg fovY=40deg 
+PASS roll_right_30fps.vmd: keys=61 compared=61 maxPosErr=0.000mm maxRotErr=0.0000deg fovY=40deg 
+PASS spin_60fps.vmd: keys=121 compared=121 maxPosErr=0.000mm maxRotErr=0.0000deg fovY=40deg 
+PASS tilt_up_30fps.vmd: keys=61 compared=61 maxPosErr=0.000mm maxRotErr=0.0000deg fovY=40deg 
+PASS up_30fps.vmd: keys=61 compared=61 maxPosErr=0.000mm maxRotErr=0.0000deg fovY=40deg 
+PASS walk_turn_24fps_cm.vmd: keys=121 compared=25 maxPosErr=0.000mm maxRotErr=0.0000deg fovY=40deg 
+PASS walk_turn_25fps_mm.vmd: keys=121 compared=21 maxPosErr=0.000mm maxRotErr=0.0000deg fovY=40deg 
+PASS walk_turn_30fps_m.vmd: keys=121 compared=121 maxPosErr=0.000mm maxRotErr=0.0000deg fovY=40deg 
+PASS walk_turn_30fps_vmd_pivot.vmd: keys=121 compared=121 maxPosErr=0.001mm maxRotErr=0.0000deg fovY=40deg 
+PASS yaw_left_30fps.vmd: keys=61 compared=61 maxPosErr=0.000mm maxRotErr=0.0000deg fovY=40deg 
+RESULT: 11/11 passed
